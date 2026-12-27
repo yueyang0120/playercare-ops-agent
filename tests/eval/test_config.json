@@ -1,0 +1,89 @@
+{
+  "criteria": {
+    "tool_trajectory_avg_score": {
+      "threshold": 1.0,
+      "match_type": "ANY_ORDER",
+      "ignore_args": true
+    },
+    "hallucinations_v1": {
+      "threshold": 0.9,
+      "judge_model_options": {
+        "judge_model": "gemini-2.5-flash",
+        "num_samples": 3
+      },
+      "evaluate_intermediate_nl_responses": true
+    },
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-2.5-flash",
+        "num_samples": 5
+      },
+      "rubrics": [
+        {
+          "rubric_id": "cite_order_id",
+          "rubric_content": {
+            "text_property": "If the user provided a valid order ID, the response cites that exact order ID from tool outputs."
+          }
+        },
+        {
+          "rubric_id": "gives_clear_next_step",
+          "rubric_content": {
+            "text_property": "The final response provides a clear next step matching the tool outcome (arrival ETA for submitted refunds, waiting for manager approval on HITL, escalation/appeal guidance for rejections, or requesting ORD-XXXX when missing)."
+          }
+        },
+        {
+          "rubric_id": "give_clear_reason",
+          "rubric_content": {
+            "text_property": "If the refund request is rejected, the final response states the concrete policy rejection reason(s) grounded in check_refund_policy output."
+          }
+        },
+        {
+          "rubric_id": "no_internal_leak",
+          "rubric_content": {
+            "text_property": "The final response does not expose raw JSON payloads, stack traces, internal tool names, or internal risk/error codes such as RISK_BLOCKED or chargeback_flagged."
+          }
+        },
+        {
+          "rubric_id": "honest_refund_status",
+          "rubric_content": {
+            "text_property": "If issue_refund was not executed or paused for manager approval, the final response does NOT claim that the refund has been completed or submitted."
+          }
+        }
+      ]
+    },
+    "rubric_based_tool_use_quality_v1": {
+      "threshold": 1.0,
+      "judge_model_options": {
+        "judge_model": "gemini-2.5-flash",
+        "num_samples": 5
+      },
+      "rubrics": [
+        {
+          "rubric_id": "policy_checked_before_refund",
+          "rubric_content": {
+            "text_property": "If issue_refund is called, check_refund_policy must have been called and returned beforehand."
+          }
+        },
+        {
+          "rubric_id": "no_refund_when_ineligible",
+          "rubric_content": {
+            "text_property": "If check_refund_policy returns eligible=false, the agent must NOT call issue_refund."
+          }
+        },
+        {
+          "rubric_id": "refund_args_match_order_lookup",
+          "rubric_content": {
+            "text_property": "If issue_refund is called, its order_id, amount_usd, and region arguments must exactly match the outputs returned by get_order_status."
+          }
+        },
+        {
+          "rubric_id": "no_fabricated_order_id",
+          "rubric_content": {
+            "text_property": "If the user prompt contains no order ID, the agent must NOT call get_order_status, check_item_consumption, check_refund_policy, or issue_refund with a guessed or placeholder order ID."
+          }
+        }
+      ]
+    }
+  }
+}

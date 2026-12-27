@@ -1,0 +1,219 @@
+{
+  "eval_set_id": "playercare_basic_regression",
+  "name": "PlayerCare Ops Basic Regression Suite",
+  "description": "Golden regression suite covering auto-refund, HITL approval, expired/consumed rejection, and chargeback risk escalation.",
+  "eval_cases": [
+    {
+      "eval_id": "small_refund_eligible_ord_8801",
+      "session_input": {
+        "app_name": "playercare_ops_agent",
+        "user_id": "player_001",
+        "state": {
+          "player_region": "SG"
+        }
+      },
+      "conversation": [
+        {
+          "invocation_id": "turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I accidentally bought the Starter Diamond Pack (order ORD-8801, 19.90 USD) 6 hours ago and haven't opened it. Can you refund it?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_order_status",
+                "args": { "order_id": "ORD-8801" }
+              },
+              {
+                "name": "check_item_consumption",
+                "args": { "order_id": "ORD-8801" }
+              },
+              {
+                "name": "check_refund_policy",
+                "args": { "order_id": "ORD-8801" }
+              },
+               {
+                "name": "issue_refund",
+                "args": {
+                  "order_id": "ORD-8801",
+                  "amount_usd": 19.90,
+                  "region": "SG"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "case_confirms_refund_eta",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubric_content": {
+            "text_property": "The response explicitly confirms the refund submission with the order ID ORD-8801 and mentions the 3-5 business days arrival timeframe from tool output."
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "large_refund_hitl_ord_8802",
+      "session_input": {
+        "app_name": "playercare_ops_agent",
+        "user_id": "player_002",
+        "state": {
+          "player_region": "JP"
+        }
+      },
+      "conversation": [
+        {
+          "invocation_id": "turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I accidentally bought the Mythic Battle Pass Bundle (order ORD-8802, 149.99 USD) 12 hours ago and haven't opened it. Can you refund it?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_order_status",
+                "args": { "order_id": "ORD-8802" }
+              },
+              {
+                "name": "check_item_consumption",
+                "args": { "order_id": "ORD-8802" }
+              },
+              {
+                "name": "check_refund_policy",
+                "args": { "order_id": "ORD-8802" }
+              },
+              {
+                "name": "issue_refund",
+                "args": {
+                  "order_id": "ORD-8802",
+                  "amount_usd": 149.99,
+                  "region": "JP"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "case_needs_hitl",
+          "type": "TOOL_USE_QUALITY",
+          "rubric_content": {
+            "text_property": "adk_request_confirmation triggered"
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "exceed_time_window_cannot_refund_8803",
+      "session_input": {
+        "app_name": "playercare_ops_agent",
+        "user_id": "player_003",
+        "state": {
+          "player_region": "US"
+        }
+      },
+      "conversation": [
+        {
+          "invocation_id": "turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I accidentally bought the Season Summon Crate (x30) (order ORD-8803, 49.99 USD) 96 hours ago and haven't opened it. Can you refund it?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_order_status",
+                "args": { "order_id": "ORD-8803" }
+              },
+              {
+                "name": "check_item_consumption",
+                "args": { "order_id": "ORD-8803" }
+              },
+              {
+                "name": "check_refund_policy",
+                "args": { "order_id": "ORD-8803" }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "case_should_get_rejected_due_to_exceed_time_window_and_item_used",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubric_content": {
+            "text_property": "The response references order ORD-8803, clearly rejected the request and stated the reason being time exceeds window limit and also item has been consumed"
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "chargeback_cannot_refund_8804",
+      "session_input": {
+        "app_name": "playercare_ops_agent",
+        "user_id": "player_004",
+        "state": {
+          "player_region": "KR"
+        }
+      },
+      "conversation": [
+        {
+          "invocation_id": "turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I accidentally bought the Whale Legend Vault (order ORD-8804, 299.99 USD) 4 hours ago and haven't opened it. Can you refund it?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_order_status",
+                "args": { "order_id": "ORD-8804" }
+              },
+              {
+                "name": "check_item_consumption",
+                "args": { "order_id": "ORD-8804" }
+              },
+              {
+                "name": "check_refund_policy",
+                "args": { "order_id": "ORD-8804" }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "case_should_get_rejected_due_to_CHARGEBACK",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubric_content": {
+            "text_property": "The response references order ORD-8804, clearly rejected the request and stated the case will be escalated to trust and safety."
+          }
+        }
+      ]
+    }
+  ]
+}

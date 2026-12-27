@@ -1,0 +1,4 @@
+project_id      = "your-gcp-project-id"
+region          = "us-west1"
+container_image = "us-west1-docker.pkg.dev/your-gcp-project-id/playercare-agent/playercare-ops-agent:latest"
+invoker_member  = "serviceAccount:playercare-gateway@your-gcp-project-id.iam.gserviceaccount.com"
