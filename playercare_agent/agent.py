@@ -54,12 +54,12 @@ async def save_memory_async(callback_context: CallbackContext) -> None:
     """Persist session facts to long-term Memory Bank asynchronously off the request path."""
     add_fn = getattr(callback_context, "add_session_to_memory", None)
     if not callable(add_fn):
-        return None
+        return
 
     async def write_memory() -> None:
         try:
             await add_fn()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             log_event(
                 logger,
                 logging.WARNING,
@@ -71,7 +71,7 @@ async def save_memory_async(callback_context: CallbackContext) -> None:
 
     try:
         asyncio.create_task(write_memory())
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         log_event(
             logger,
             logging.WARNING,
@@ -80,7 +80,7 @@ async def save_memory_async(callback_context: CallbackContext) -> None:
             agent_name=getattr(callback_context, "agent_name", None),
             error=str(exc),
         )
-        return None
+        return
 
     log_event(
         logger,
@@ -89,7 +89,6 @@ async def save_memory_async(callback_context: CallbackContext) -> None:
         event="memory_consolidation_scheduled",
         agent_name=getattr(callback_context, "agent_name", None),
     )
-    return None
 
 
 # --- Tier 1 (Fast/Cheap): Intake Triage Agent ---

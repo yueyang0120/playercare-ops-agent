@@ -33,7 +33,7 @@ def load_secret_from_manager(secret_id: str, project_id: str | None = None) -> s
         name = f"projects/{project}/secrets/{secret_id}/versions/latest"
         response = client.access_secret_version(request={"name": name})
         return response.payload.data.decode("utf-8")
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
 
 

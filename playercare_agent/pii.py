@@ -60,7 +60,7 @@ def _scrub_with_cloud_dlp(text: str, project_id: str) -> str | None:
             }
         )
         return str(response.item.value)
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
 
 

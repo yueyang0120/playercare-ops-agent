@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from .config import CONFIG
@@ -18,7 +18,7 @@ class JsonLogFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "severity": record.levelname,
             "logger": record.name,
             "message": scrub_pii(record.getMessage()),
@@ -92,7 +92,7 @@ def configure_observability() -> bool:
             project_id=CONFIG.gcp_project,
         )
         return True
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         log_event(
             logger,
             logging.WARNING,
