@@ -20,10 +20,14 @@ jobs:
       - name: Run unit tests
         run: pytest tests/test_tools_and_plugins.py
       - name: Run ADK eval suite (when secret configured)
-        if: ${{ secrets.GEMINI_API_KEY != '' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: pytest tests/test_agent_eval.py
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            pytest tests/test_agent_eval.py
+          else
+            echo "GEMINI_API_KEY secret not set; skipping live ADK eval suite."
+          fi
 
   terraform-validate:
     runs-on: ubuntu-latest
