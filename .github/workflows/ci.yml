@@ -16,7 +16,7 @@ jobs:
       - name: Install dependencies
         run: pip install --no-cache-dir -e ".[dev]"
       - name: Lint with ruff
-        run: ruff check playercare_agent tests
+        run: ruff check --output-format=github playercare_agent tests
       - name: Run unit tests
         run: pytest tests/test_tools_and_plugins.py
       - name: Run ADK eval suite (when secret configured)
